@@ -1,0 +1,207 @@
+package com.klef.ms.sdp.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.klef.ms.sdp.dto.AnswerKeyResponse;
+import com.klef.ms.sdp.dto.ExamRequest;
+import com.klef.ms.sdp.dto.ExamResponse;
+import com.klef.ms.sdp.dto.QuestionRequest;
+import com.klef.ms.sdp.dto.QuestionResponse;
+import com.klef.ms.sdp.service.ExamService;
+
+import jakarta.validation.Valid;
+
+@RestController
+@Validated
+@RequestMapping("/exam")
+public class ExamController
+{
+    @Autowired
+    private ExamService service;
+
+
+    @Value("${server.port}")
+    private String port;
+
+
+    @GetMapping("/")
+    public String home()
+    {
+        return "Exam Service Project";
+    }
+
+
+    @GetMapping("/instance")
+    public String instance()
+    {
+        return "Exam Service instance running on port: " + port;
+    }
+
+
+    // =========================
+    // EXAM OPERATIONS
+    // =========================
+
+    @PostMapping("/add")
+    public ResponseEntity<ExamResponse> saveExam(
+            @Valid @RequestBody ExamRequest request)
+    {
+        return new ResponseEntity<>(
+                service.saveExam(request),
+                HttpStatus.CREATED);
+    }
+
+
+    @GetMapping("/displayall")
+    public ResponseEntity<List<ExamResponse>> getAllExams()
+    {
+        System.out.println(
+                "Exam Service instance running on port: " + port);
+
+        return ResponseEntity.ok(service.getAllExams());
+    }
+
+
+    @GetMapping("/display/{examId}")
+    public ResponseEntity<ExamResponse> getExamById(
+            @PathVariable Long examId)
+    {
+        return ResponseEntity.ok(
+                service.getExamById(examId));
+    }
+
+
+    @PutMapping("/update/{examId}")
+    public ResponseEntity<ExamResponse> updateExam(
+            @PathVariable Long examId,
+            @Valid @RequestBody ExamRequest request)
+    {
+        return ResponseEntity.ok(
+                service.updateExam(examId, request));
+    }
+
+
+    @DeleteMapping("/delete/{examId}")
+    public ResponseEntity<String> deleteExam(
+            @PathVariable Long examId)
+    {
+        service.deleteExam(examId);
+
+        return ResponseEntity.ok(
+                "Exam deleted successfully.");
+    }
+
+
+    @PutMapping("/schedule/{examId}")
+    public ResponseEntity<ExamResponse> scheduleExam(
+            @PathVariable Long examId,
+            @Valid @RequestBody ExamRequest request)
+    {
+        return ResponseEntity.ok(
+                service.scheduleExam(examId, request));
+    }
+
+
+    // =========================
+    // QUESTION OPERATIONS
+    // =========================
+
+    @PostMapping("/{examId}/questions/add")
+    public ResponseEntity<QuestionResponse> saveQuestion(
+            @PathVariable Long examId,
+            @Valid @RequestBody QuestionRequest request)
+    {
+        return new ResponseEntity<>(
+                service.saveQuestion(examId, request),
+                HttpStatus.CREATED);
+    }
+
+
+    @GetMapping("/{examId}/questions")
+    public ResponseEntity<List<QuestionResponse>> getQuestionsByExamId(
+            @PathVariable Long examId)
+    {
+        return ResponseEntity.ok(
+                service.getQuestionsByExamId(examId));
+    }
+
+
+    @GetMapping("/questions/{questionId}")
+    public ResponseEntity<QuestionResponse> getQuestionById(
+            @PathVariable Long questionId)
+    {
+        return ResponseEntity.ok(
+                service.getQuestionById(questionId));
+    }
+
+
+    @PutMapping("/questions/update/{questionId}")
+    public ResponseEntity<QuestionResponse> updateQuestion(
+            @PathVariable Long questionId,
+            @Valid @RequestBody QuestionRequest request)
+    {
+        return ResponseEntity.ok(
+                service.updateQuestion(questionId, request));
+    }
+
+
+    @DeleteMapping("/questions/delete/{questionId}")
+    public ResponseEntity<String> deleteQuestion(
+            @PathVariable Long questionId)
+    {
+        service.deleteQuestion(questionId);
+
+        return ResponseEntity.ok(
+                "Question deleted successfully.");
+    }
+
+
+    // =========================
+    // STUDENT EXAM PAPER
+    // =========================
+
+    @GetMapping("/{examId}/paper")
+    public ResponseEntity<List<QuestionResponse>> getExamPaper(
+            @PathVariable Long examId)
+    {
+        return ResponseEntity.ok(
+                service.getQuestionsByExamId(examId));
+    }
+
+
+    // =========================
+    // INTERNAL ANSWER KEY
+    // =========================
+
+    @GetMapping("/{examId}/answer-key")
+    public ResponseEntity<List<AnswerKeyResponse>> getAnswerKey(
+            @PathVariable Long examId,
+            @RequestHeader(
+                    value = "X-Service-Name",
+                    required = false) String serviceName)
+    {
+        if (!"evaluation-service".equals(serviceName))
+        {
+            return new ResponseEntity<>(
+                    HttpStatus.FORBIDDEN);
+        }
+
+        return ResponseEntity.ok(
+                service.getAnswerKey(examId));
+    }
+}
