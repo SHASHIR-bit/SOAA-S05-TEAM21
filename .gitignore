@@ -1,0 +1,18 @@
+# Eclipse & IDE metadata
+.metadata/
+.recommenders/
+.settings/
+.project
+.classpath
+
+# Maven build outputs
+target/
+**/target/
+*.class
+
+# macOS system files
+.DS_Store
+**/.DS_Store
+
+# Logs
+*.log
