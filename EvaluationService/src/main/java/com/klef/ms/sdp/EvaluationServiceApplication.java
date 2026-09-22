@@ -1,4 +1,4 @@
-package com.klef.ms.sdp.evaluation;
+package com.klef.ms.sdp;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

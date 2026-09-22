@@ -1,9 +1,9 @@
-package com.klef.ms.sdp.evaluation.service;
+package com.klef.ms.sdp.service;
 
 import java.util.List;
 
-import com.klef.ms.sdp.evaluation.dto.EvaluateSubmissionRequest;
-import com.klef.ms.sdp.evaluation.entity.Evaluation;
+import com.klef.ms.sdp.dto.EvaluateSubmissionRequest;
+import com.klef.ms.sdp.entity.Evaluation;
 
 public interface EvaluationService {
 

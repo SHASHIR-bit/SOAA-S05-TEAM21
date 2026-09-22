@@ -1,4 +1,4 @@
-package com.klef.ms.sdp.evaluation.exception;
+package com.klef.ms.sdp.exception;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -11,7 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice(basePackages = "com.klef.ms.sdp.evaluation.controller")
+@RestControllerAdvice(basePackages = "com.klef.ms.sdp.controller")
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)

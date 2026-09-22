@@ -1,4 +1,4 @@
-package com.klef.ms.sdp.evaluation.dto;
+package com.klef.ms.sdp.dto;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;

@@ -1,4 +1,4 @@
-package com.klef.ms.sdp.evaluation.repository;
+package com.klef.ms.sdp.repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.klef.ms.sdp.evaluation.entity.Evaluation;
+import com.klef.ms.sdp.entity.Evaluation;
 
 @Repository
 public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {

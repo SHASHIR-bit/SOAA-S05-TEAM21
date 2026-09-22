@@ -1,4 +1,4 @@
-package com.klef.ms.sdp.evaluation.entity;
+package com.klef.ms.sdp.entity;
 
 import java.time.LocalDateTime;
 

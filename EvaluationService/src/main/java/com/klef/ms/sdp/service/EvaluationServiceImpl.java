@@ -1,4 +1,4 @@
-package com.klef.ms.sdp.evaluation.service;
+package com.klef.ms.sdp.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -6,13 +6,13 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.klef.ms.sdp.evaluation.client.SubmissionClient;
-import com.klef.ms.sdp.evaluation.dto.EvaluateSubmissionRequest;
-import com.klef.ms.sdp.evaluation.dto.SubmissionResponseDto;
-import com.klef.ms.sdp.evaluation.entity.Evaluation;
-import com.klef.ms.sdp.evaluation.entity.EvaluationStatus;
-import com.klef.ms.sdp.evaluation.exception.ResourceNotFoundException;
-import com.klef.ms.sdp.evaluation.repository.EvaluationRepository;
+import com.klef.ms.sdp.client.SubmissionClient;
+import com.klef.ms.sdp.dto.EvaluateSubmissionRequest;
+import com.klef.ms.sdp.dto.SubmissionResponseDto;
+import com.klef.ms.sdp.entity.Evaluation;
+import com.klef.ms.sdp.entity.EvaluationStatus;
+import com.klef.ms.sdp.exception.ResourceNotFoundException;
+import com.klef.ms.sdp.repository.EvaluationRepository;
 
 import lombok.RequiredArgsConstructor;
 

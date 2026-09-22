@@ -1,9 +1,9 @@
-package com.klef.ms.sdp.evaluation.dto;
+package com.klef.ms.sdp.dto;
 
 import java.time.LocalDateTime;
 
-import com.klef.ms.sdp.evaluation.entity.Evaluation;
-import com.klef.ms.sdp.evaluation.entity.EvaluationStatus;
+import com.klef.ms.sdp.entity.Evaluation;
+import com.klef.ms.sdp.entity.EvaluationStatus;
 
 public record EvaluationResponse(
     Long id,
