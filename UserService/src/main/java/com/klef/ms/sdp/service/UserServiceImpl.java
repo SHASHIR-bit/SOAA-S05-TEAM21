@@ -1,38 +1,43 @@
 package com.klef.ms.sdp.service;
 import com.klef.ms.sdp.dto.LoginRequest;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import com.klef.ms.sdp.dto.LoginResponse;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.entity.User;
 import com.klef.ms.sdp.enums.Roles;
 import com.klef.ms.sdp.exception.EmailAlreadyExistsException;
 import com.klef.ms.sdp.exception.InvalidCredentialsException;
+import com.klef.ms.sdp.exception.UnauthorizedException;
 import com.klef.ms.sdp.exception.UserNotFoundException;
 import com.klef.ms.sdp.repository.UserRepository;
-import com.klef.ms.sdp.service.UserService;
+import com.klef.ms.sdp.security.JwtUtil;
+
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
 
 
-@Service
-public class UserServiceImpl implements UserService {
-	
-	
-	private UserRepository repo;
-	private BCryptPasswordEncoder encoder;
-	
-	
+import org.springframework.security.crypto.password.PasswordEncoder;
 
-	public UserServiceImpl(UserRepository repo) {
-		
+@Service
+public class UserServiceImpl implements UserService, UserDetailsService {
+	
+	private final UserRepository repo;
+	private final PasswordEncoder encoder;
+	private final JwtUtil jwtUtil;
+
+	@Autowired
+	public UserServiceImpl(UserRepository repo, PasswordEncoder encoder, JwtUtil jwtUtil) {
 		this.repo = repo;
-		this.encoder = new BCryptPasswordEncoder();
-		
-		
+		this.encoder = encoder;
+		this.jwtUtil = jwtUtil;
 	}
 
 	@Override
@@ -56,32 +61,61 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public UserResponse loginUser(LoginRequest request) {
-		User user = repo
-                .findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new InvalidCredentialsException(
-                                "Invalid email or password"
-                        )
-                );
+	public LoginResponse loginUser(LoginRequest request) {
 
-        if (!user.isActive()) {
-            throw new InvalidCredentialsException(
-                    "User account is inactive"
-            );
-        }
+		System.out.println("========== LOGIN START ==========");
 
-        if (!encoder.matches(
-                request.getPassword(),
-                user.getPassword())) {
+	    System.out.println("Email: " + request.getEmail());
 
-            throw new InvalidCredentialsException(
-                    "Invalid email or password"
-            );
-        }
+	    User user = repo.findByEmail(request.getEmail())
+	            .orElseThrow(() ->
+	                    new UnauthorizedException(
+	                            "Invalid Email or Password"
+	                    ));
 
-        return mapToResponse(user);
-		
+	    System.out.println("USER FOUND: " + user.getEmail());
+
+	    System.out.println("ROLE: " + user.getRole());
+
+	    System.out.println("PASSWORD FROM DB: " + user.getPassword());
+
+	    boolean matches = encoder.matches(
+	            request.getPassword(),
+	            user.getPassword()
+	    );
+
+	    System.out.println("PASSWORD MATCH: " + matches);
+
+	    if (!matches) {
+	        throw new UnauthorizedException(
+	                "Invalid Email or Password"
+	        );
+	    }
+
+	    System.out.println("PASSWORD VERIFIED");
+
+	    UserDetails userDetails =
+	            loadUserByUsername(user.getEmail());
+
+	    System.out.println("USER DETAILS LOADED");
+
+	    String token =
+	            jwtUtil.generateToken(userDetails);
+
+	    System.out.println("TOKEN GENERATED: " + token);
+
+	    LoginResponse response = new LoginResponse(
+	            token,
+	            user.getEmail(),
+	            user.getName(),
+	            user.getRole()
+	    );
+
+	    System.out.println("LOGIN RESPONSE CREATED");
+
+	    return response;
+
+	
 	}
 
 	@Override
@@ -125,9 +159,6 @@ public class UserServiceImpl implements UserService {
 	public void deleteUserById(Long id) {
 		User user = repo.findById(id).orElseThrow(() -> new UserNotFoundException("User" + id + "is not available"));
 		repo.deleteById(id);
-		
-		// TODO Auto-generated method stub
-		
 	}
 
 	@Override
@@ -149,6 +180,22 @@ public class UserServiceImpl implements UserService {
 	public UserResponse mapToResponse(User user) {
 		return new UserResponse(user.getName(), user.getEmail(), user.getRole(), user.isActive(), user.getId());
 				
+	}
+
+	@Override
+	public UserDetails loadUserByUsername(String username)
+	{
+            User user = repo.findByEmail(username)
+	            .orElseThrow(() ->
+	                    new UserNotFoundException(
+	                            "User not found with email: " + username));
+
+	    return org.springframework.security.core.userdetails.User
+	            .withUsername(user.getEmail())
+	            .password(user.getPassword())
+	            .disabled(!user.isActive())
+	            .authorities(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
+	            .build();
 	}
 	
 	
