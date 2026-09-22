@@ -66,6 +66,17 @@ public class GlobalExceptionHandler {
                 .body(errors);
     }
 
+    // Access denied (Forbidden)
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDenied(
+            org.springframework.security.access.AccessDeniedException exception) {
+
+        return buildResponse(
+                HttpStatus.FORBIDDEN,
+                "Access is denied: insufficient permissions"
+        );
+    }
+
     // Generic exception
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGenericException(

@@ -16,3 +16,7 @@ target/
 
 # Logs
 *.log
+
+# Local test scripts
+*.ps1
+
