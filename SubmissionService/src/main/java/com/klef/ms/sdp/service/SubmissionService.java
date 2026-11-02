@@ -1,6 +1,7 @@
 package com.klef.ms.sdp.service;
 
 import java.util.List;
+import com.klef.ms.sdp.dto.EvaluationResponseDto;
 import com.klef.ms.sdp.entity.Submission;
 
 public interface SubmissionService {
@@ -14,4 +15,6 @@ public interface SubmissionService {
     List<Submission> getSubmissionsByStudent(Long studentId);
 
     List<Submission> getSubmissionsByExam(Long examId);
+
+    EvaluationResponseDto getEvaluationBySubmissionId(Long submissionId);
 }

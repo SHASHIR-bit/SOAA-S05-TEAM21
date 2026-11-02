@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.klef.ms.sdp.dto.EvaluationResponseDto;
 import com.klef.ms.sdp.dto.StartSubmissionRequest;
 import com.klef.ms.sdp.dto.SubmissionResponse;
 import com.klef.ms.sdp.entity.Submission;
@@ -70,5 +71,12 @@ public class SubmissionController {
                 .map(SubmissionResponse::fromEntity)
                 .toList();
         return ResponseEntity.ok(responseList);
+    }
+
+    // 6. Get Evaluation for Submission via Service-to-Service call
+    @GetMapping("/{id}/evaluation")
+    public ResponseEntity<EvaluationResponseDto> getEvaluationForSubmission(@PathVariable("id") Long id) {
+        EvaluationResponseDto evaluation = submissionService.getEvaluationBySubmissionId(id);
+        return ResponseEntity.ok(evaluation);
     }
 }
