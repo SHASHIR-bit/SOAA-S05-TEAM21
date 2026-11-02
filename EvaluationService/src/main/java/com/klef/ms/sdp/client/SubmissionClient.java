@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import com.klef.ms.sdp.dto.SubmissionResponseDto;
 
-// When Eureka is enabled, this resolves to "SubmissionService". For local testing without Eureka, we target port 9004 directly.
-@FeignClient(name = "SubmissionService", url = "http://localhost:9004")
+// Spring Cloud LoadBalancer client-side load-balancing across SubmissionService instances registered with Eureka
+@FeignClient(name = "SubmissionService")
 public interface SubmissionClient {
 
     @GetMapping("/api/submissions/{id}")
