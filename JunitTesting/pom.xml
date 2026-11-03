@@ -13,5 +13,7 @@
     <modules>
         <module>SubmissionService</module>
         <module>EvaluationService</module>
+        <module>UserService</module>
+        <module>ExamService</module>
     </modules>
 </project>
