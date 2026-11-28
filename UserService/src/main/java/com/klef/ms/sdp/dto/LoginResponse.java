@@ -23,13 +23,5 @@ public class LoginResponse {
         this.email = email;
         this.role = role;
     }
-
-    public LoginResponse(String token, String email, String name, Roles role, Long id) {
-        this.token = token;
-        this.email = email;
-        this.name = name;
-        this.role = role;
-        this.id = id;
-    }
 }
 
