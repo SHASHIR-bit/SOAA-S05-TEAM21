@@ -807,6 +807,58 @@ function closeQuickTestModal() {
     document.getElementById('quickTestModal').classList.add('d-none');
 }
 
+function showAiExamModal() {
+    document.getElementById('aiExamModal').classList.remove('d-none');
+}
+
+function closeAiExamModal() {
+    document.getElementById('aiExamModal').classList.add('d-none');
+}
+
+async function handleAiGenerateExamSubmit(event) {
+    event.preventDefault();
+    const topic = document.getElementById('aiTopic').value.trim();
+    const numberOfQuestions = parseInt(document.getElementById('aiNumQuestions').value, 10);
+    const difficulty = document.getElementById('aiDifficulty').value;
+    const durationMinutes = parseInt(document.getElementById('aiDuration').value, 10);
+    const totalMarks = parseInt(document.getElementById('aiTotalMarks').value, 10);
+    const apiKey = document.getElementById('aiApiKey').value.trim();
+
+    const payload = {
+        topic,
+        numberOfQuestions,
+        difficulty,
+        durationMinutes,
+        totalMarks,
+        apiKey: apiKey || null,
+        autoPublish: true
+    };
+
+    const submitBtn = document.getElementById('aiSubmitBtn');
+    const loading = document.getElementById('aiLoadingIndicator');
+
+    try {
+        submitBtn.disabled = true;
+        loading.classList.remove('d-none');
+
+        const res = await apiFetch('/api/ai/generate-exam', 'POST', payload);
+        if (res.ok) {
+            const data = await res.json();
+            closeAiExamModal();
+            showAlert('success', `✨ AI Exam generated and published! Exam #${data.examId || 'Created'} with ${data.questions ? data.questions.length : numberOfQuestions} questions.`);
+            loadAllExams();
+        } else {
+            const err = await res.text();
+            showAlert('danger', 'AI Generation Failed: ' + err);
+        }
+    } catch (e) {
+        showAlert('danger', 'Error calling AI service: ' + e.message);
+    } finally {
+        submitBtn.disabled = false;
+        loading.classList.add('d-none');
+    }
+}
+
 function showCreateExamModal() {
     document.getElementById('createExamModal').classList.remove('d-none');
 }
