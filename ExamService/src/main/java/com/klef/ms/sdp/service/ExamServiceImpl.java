@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.klef.ms.sdp.dto.AnswerKeyResponse;
 import com.klef.ms.sdp.dto.ExamRequest;
@@ -96,6 +97,7 @@ public class ExamServiceImpl implements ExamService
 
 
     @Override
+    @Transactional
     public void deleteExam(Long examId)
     {
         Exam exam = examRepository.findById(examId)
@@ -103,6 +105,7 @@ public class ExamServiceImpl implements ExamService
                         new ResourceNotFoundException(
                                 "Exam not found with id : " + examId));
 
+        questionRepository.deleteByExamId(examId);
         examRepository.delete(exam);
     }
 

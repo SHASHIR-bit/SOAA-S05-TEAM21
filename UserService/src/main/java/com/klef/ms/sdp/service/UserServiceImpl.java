@@ -92,6 +92,12 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 	        );
 	    }
 
+	    if (!user.isActive()) {
+	        throw new UnauthorizedException(
+	                "User account is deactivated. Please contact administrator."
+	        );
+	    }
+
 	    System.out.println("PASSWORD VERIFIED");
 
 	    UserDetails userDetails =
@@ -151,6 +157,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 		}
 		
 		user.setName(request.getName());
+		user.setEmail(request.getEmail());
 		user.setRole(request.getRole());
 		user.setPassword(encoder.encode(request.getPassword()));
 		return mapToResponse(repo.save(user));
