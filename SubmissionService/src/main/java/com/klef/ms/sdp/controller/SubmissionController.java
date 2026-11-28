@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,6 +30,7 @@ public class SubmissionController {
     private final SubmissionService submissionService;
 
     // 1. Start Exam (creates a new submission with validation)
+    @PreAuthorize("hasRole('Student')")
     @PostMapping("/start")
     public ResponseEntity<SubmissionResponse> startExam(@Valid @RequestBody StartSubmissionRequest request) {
         Submission submission = new Submission();
@@ -40,6 +42,7 @@ public class SubmissionController {
     }
 
     // 2. Submit Exam (finalizes the submission attempt)
+    @PreAuthorize("hasRole('Student')")
     @PutMapping("/{id}/submit")
     public ResponseEntity<SubmissionResponse> submitExam(@PathVariable("id") Long id) {
         Submission updated = submissionService.submitExam(id);
@@ -47,6 +50,7 @@ public class SubmissionController {
     }
 
     // 3. Get Submission by ID
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/{id}")
     public ResponseEntity<SubmissionResponse> getSubmissionById(@PathVariable("id") Long id) {
         Submission submission = submissionService.getSubmissionById(id);
@@ -54,6 +58,7 @@ public class SubmissionController {
     }
 
     // 4. Get Submissions by Student ID
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<SubmissionResponse>> getSubmissionsByStudent(@PathVariable("studentId") Long studentId) {
         List<Submission> submissions = submissionService.getSubmissionsByStudent(studentId);
@@ -64,6 +69,7 @@ public class SubmissionController {
     }
 
     // 5. Get Submissions by Exam ID
+    @PreAuthorize("hasRole('Admin')")
     @GetMapping("/exam/{examId}")
     public ResponseEntity<List<SubmissionResponse>> getSubmissionsByExam(@PathVariable("examId") Long examId) {
         List<Submission> submissions = submissionService.getSubmissionsByExam(examId);
@@ -74,6 +80,7 @@ public class SubmissionController {
     }
 
     // 6. Get Evaluation for Submission via Service-to-Service call
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/{id}/evaluation")
     public ResponseEntity<EvaluationResponseDto> getEvaluationForSubmission(@PathVariable("id") Long id) {
         EvaluationResponseDto evaluation = submissionService.getEvaluationBySubmissionId(id);
