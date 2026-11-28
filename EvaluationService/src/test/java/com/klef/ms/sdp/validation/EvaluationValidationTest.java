@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,12 +20,20 @@ import jakarta.validation.ValidatorFactory;
 
 class EvaluationValidationTest {
 
+    private static ValidatorFactory factory;
     private static Validator validator;
 
     @BeforeAll
     static void setUp() {
-        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        factory = Validation.buildDefaultValidatorFactory();
         validator = factory.getValidator();
+    }
+
+    @AfterAll
+    static void tearDown() {
+        if (factory != null) {
+            factory.close();
+        }
     }
 
     @Test
@@ -62,6 +71,18 @@ class EvaluationValidationTest {
         Set<ConstraintViolation<EvaluateSubmissionRequest>> violations = validator.validate(request);
         assertThat(violations).isNotEmpty();
         assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("totalScore"));
+    }
+
+    @Test
+    @DisplayName("EvaluateSubmissionRequest with maxScore less than 1.0 should violate @DecimalMin")
+    void evaluateSubmissionRequest_withLowMaxScore_shouldViolateMin() {
+        EvaluateSubmissionRequest request = new EvaluateSubmissionRequest(
+                1L, 2L, 3L, 0.0, 0.5, "Too low max score"
+        );
+
+        Set<ConstraintViolation<EvaluateSubmissionRequest>> violations = validator.validate(request);
+        assertThat(violations).isNotEmpty();
+        assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("maxScore"));
     }
 
     @Test
