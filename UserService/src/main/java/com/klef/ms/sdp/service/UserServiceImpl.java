@@ -108,7 +108,8 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 	            token,
 	            user.getEmail(),
 	            user.getName(),
-	            user.getRole()
+	            user.getRole(),
+	            user.getId()
 	    );
 
 	    System.out.println("LOGIN RESPONSE CREATED");

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.klef.ms.sdp.dto.AutoEvaluateRequest;
 import com.klef.ms.sdp.dto.EvaluateSubmissionRequest;
 import com.klef.ms.sdp.dto.EvaluationResponse;
 import com.klef.ms.sdp.entity.Evaluation;
@@ -43,6 +44,20 @@ public class EvaluationController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<EvaluationResponse> evaluateSubmission(@Valid @RequestBody EvaluateSubmissionRequest request) {
         Evaluation evaluated = evaluationService.evaluateSubmission(request);
+        return new ResponseEntity<>(EvaluationResponse.fromEntity(evaluated), HttpStatus.CREATED);
+    }
+
+    @Operation(summary = "Auto-evaluate submission", description = "Automatically grades student answers against the exam answer key.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Auto-evaluation completed successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid request body"),
+        @ApiResponse(responseCode = "404", description = "Submission or exam answer key not found")
+    })
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
+    @PostMapping("/auto")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<EvaluationResponse> autoEvaluateSubmission(@Valid @RequestBody AutoEvaluateRequest request) {
+        Evaluation evaluated = evaluationService.autoEvaluateSubmission(request);
         return new ResponseEntity<>(EvaluationResponse.fromEntity(evaluated), HttpStatus.CREATED);
     }
 

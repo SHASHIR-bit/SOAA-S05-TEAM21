@@ -18,9 +18,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.query.FluentQuery;
 
+import com.klef.ms.sdp.client.ExamClient;
 import com.klef.ms.sdp.client.SubmissionClient;
+import com.klef.ms.sdp.dto.AnswerKeyResponseDto;
+import com.klef.ms.sdp.dto.AutoEvaluateRequest;
 import com.klef.ms.sdp.dto.EvaluateSubmissionRequest;
 import com.klef.ms.sdp.dto.EvaluationResponse;
+import com.klef.ms.sdp.dto.StudentAnswerDto;
 import com.klef.ms.sdp.dto.SubmissionResponseDto;
 import com.klef.ms.sdp.entity.Evaluation;
 import com.klef.ms.sdp.entity.EvaluationStatus;
@@ -32,12 +36,14 @@ class EvaluationServiceTest {
     private EvaluationService evaluationService;
     private MockEvaluationRepository evaluationRepository;
     private MockSubmissionClient submissionClient;
+    private MockExamClient examClient;
 
     @BeforeEach
     void setUp() {
         evaluationRepository = new MockEvaluationRepository();
         submissionClient = new MockSubmissionClient();
-        evaluationService = new EvaluationServiceImpl(evaluationRepository, submissionClient);
+        examClient = new MockExamClient();
+        evaluationService = new EvaluationServiceImpl(evaluationRepository, submissionClient, examClient);
     }
 
     @Test
@@ -64,6 +70,37 @@ class EvaluationServiceTest {
         assertEquals(EvaluationStatus.COMPLETED, evaluated.getStatus());
         assertEquals("Outstanding performance", evaluated.getRemarks());
         assertNotNull(evaluated.getEvaluatedAt());
+    }
+
+    @Test
+    @DisplayName("autoEvaluateSubmission should calculate total score correctly by comparing answers against answer key")
+    void testAutoEvaluateSubmissionSuccess() {
+        SubmissionResponseDto subDto = new SubmissionResponseDto(
+                15L, 101L, 202L, "SUBMITTED", LocalDateTime.now(), LocalDateTime.now()
+        );
+        submissionClient.stubSubmission(15L, subDto);
+
+        List<AnswerKeyResponseDto> keyList = List.of(
+                new AnswerKeyResponseDto(1L, "A", 20),
+                new AnswerKeyResponseDto(2L, "B", 20),
+                new AnswerKeyResponseDto(3L, "C", 20)
+        );
+        examClient.stubAnswerKey(202L, keyList);
+
+        List<StudentAnswerDto> studentAnswers = List.of(
+                new StudentAnswerDto(1L, "A"),
+                new StudentAnswerDto(2L, "D"),
+                new StudentAnswerDto(3L, "C")
+        );
+
+        AutoEvaluateRequest request = new AutoEvaluateRequest(15L, 101L, 202L, studentAnswers);
+        Evaluation result = evaluationService.autoEvaluateSubmission(request);
+
+        assertNotNull(result);
+        assertEquals(40.0, result.getTotalScore());
+        assertEquals(60.0, result.getMaxScore());
+        assertEquals(EvaluationStatus.COMPLETED, result.getStatus());
+        assertTrue(result.getRemarks().contains("2/3 correct"));
     }
 
     @Test
@@ -268,6 +305,23 @@ class EvaluationServiceTest {
                 throw new RuntimeException("Submission not found with ID: " + id);
             }
             return dto;
+        }
+    }
+
+    private static class MockExamClient implements ExamClient {
+        private final java.util.Map<Long, List<AnswerKeyResponseDto>> answerKeys = new java.util.HashMap<>();
+
+        public void stubAnswerKey(Long examId, List<AnswerKeyResponseDto> list) {
+            answerKeys.put(examId, list);
+        }
+
+        @Override
+        public List<AnswerKeyResponseDto> getAnswerKey(Long examId, String serviceName) {
+            List<AnswerKeyResponseDto> list = answerKeys.get(examId);
+            if (list == null) {
+                throw new RuntimeException("Answer key not found for exam ID: " + examId);
+            }
+            return list;
         }
     }
 }
