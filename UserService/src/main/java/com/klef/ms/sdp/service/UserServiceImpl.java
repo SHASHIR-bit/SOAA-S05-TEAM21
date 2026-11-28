@@ -63,9 +63,6 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 	@Override
 	public LoginResponse loginUser(LoginRequest request) {
 
-		System.out.println("========== LOGIN START ==========");
-
-	    System.out.println("Email: " + request.getEmail());
 
 	    User user = repo.findByEmail(request.getEmail())
 	            .orElseThrow(() ->
@@ -73,18 +70,12 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 	                            "Invalid Email or Password"
 	                    ));
 
-	    System.out.println("USER FOUND: " + user.getEmail());
 
-	    System.out.println("ROLE: " + user.getRole());
-
-	    System.out.println("PASSWORD FROM DB: " + user.getPassword());
 
 	    boolean matches = encoder.matches(
 	            request.getPassword(),
 	            user.getPassword()
 	    );
-
-	    System.out.println("PASSWORD MATCH: " + matches);
 
 	    if (!matches) {
 	        throw new UnauthorizedException(
@@ -98,17 +89,13 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 	        );
 	    }
 
-	    System.out.println("PASSWORD VERIFIED");
-
 	    UserDetails userDetails =
 	            loadUserByUsername(user.getEmail());
 
-	    System.out.println("USER DETAILS LOADED");
-
-	    String token =
-	            jwtUtil.generateToken(userDetails);
-
-	    System.out.println("TOKEN GENERATED: " + token);
+	    // uid lets the other services check that a student only touches their own records
+	    String token = jwtUtil.generateToken(
+	            java.util.Map.of("role", "ROLE_" + user.getRole().name(), "uid", user.getId()),
+	            userDetails.getUsername());
 
 	    LoginResponse response = new LoginResponse(
 	            token,
@@ -117,8 +104,6 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 	            user.getRole(),
 	            user.getId()
 	    );
-
-	    System.out.println("LOGIN RESPONSE CREATED");
 
 	    return response;
 

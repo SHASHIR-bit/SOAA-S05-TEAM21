@@ -1,0 +1,86 @@
+# EduAssess: all services + frontend. Only the frontend (nginx) is published;
+# it serves the UI and proxies /user, /exam, /api to the API Gateway on the internal network.
+#
+#   cp .env.example .env    # fill in secrets
+#   docker compose up -d --build
+#
+x-eureka-client: &eureka-client
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+
+x-service: &service
+  restart: unless-stopped
+  env_file: .env
+  depends_on: [eureka]
+  networks: [eduassess]
+  mem_limit: 512m
+
+services:
+  eureka:
+    build: ./EurekaService
+    restart: unless-stopped
+    networks: [eduassess]
+    mem_limit: 384m
+    ports:
+      # registry dashboard, bound to the server itself only (use an SSH tunnel to view it)
+      - "127.0.0.1:8761:8761"
+
+  user-service:
+    <<: *service
+    build: ./UserService
+    environment:
+      <<: *eureka-client
+      EUREKA_INSTANCE_HOSTNAME: user-service
+
+  exam-service:
+    <<: *service
+    build: ./ExamService
+    environment:
+      <<: *eureka-client
+      EUREKA_INSTANCE_HOSTNAME: exam-service
+
+  submission-service:
+    <<: *service
+    build: ./SubmissionService
+    environment:
+      <<: *eureka-client
+      EUREKA_INSTANCE_HOSTNAME: submission-service
+
+  evaluation-service:
+    <<: *service
+    build: ./EvaluationService
+    environment:
+      <<: *eureka-client
+      EUREKA_INSTANCE_HOSTNAME: evaluation-service
+
+  ai-service:
+    <<: *service
+    build: ./AiService
+    environment:
+      <<: *eureka-client
+      EUREKA_INSTANCE_HOSTNAME: ai-service
+
+  api-gateway:
+    <<: *service
+    build: ./APIGateway
+    mem_limit: 384m
+    depends_on: [eureka, user-service, exam-service, submission-service, evaluation-service, ai-service]
+    environment:
+      <<: *eureka-client
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+      USER_SERVICE_URL: http://user-service:8001
+      EXAM_SERVICE_URL: http://exam-service:8082
+      SUBMISSION_SERVICE_URL: http://submission-service:9004
+      EVALUATION_SERVICE_URL: http://evaluation-service:9005
+      AI_SERVICE_URL: http://ai-service:9006
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [api-gateway]
+    networks: [eduassess]
+    mem_limit: 64m
+    ports:
+      - "${HTTP_PORT:-80}:80"
+
+networks:
+  eduassess:

@@ -32,9 +32,8 @@ public class AiGenerateExamRequest {
     @Positive(message = "Total marks must be positive")
     private Integer totalMarks; // default 100
 
-    private String apiKey; // Optional: user provided Gemini API key override
 
-    private boolean autoPublish; // If true, saves to ExamService immediately
+    private Boolean autoPublish; // If true, saves to ExamService immediately (missing = false)
 
     private Long createdBy; // Instructor/Admin ID creating the exam
 }

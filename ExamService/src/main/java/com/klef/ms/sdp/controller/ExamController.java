@@ -14,9 +14,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.klef.ms.sdp.security.CurrentUser;
 
 import com.klef.ms.sdp.dto.AnswerKeyResponse;
 import com.klef.ms.sdp.dto.ExamRequest;
@@ -192,6 +193,10 @@ public class ExamController
     public ResponseEntity<List<QuestionResponse>> getExamPaper(
             @PathVariable Long examId)
     {
+        if (CurrentUser.isStudent() && !"ACTIVE".equalsIgnoreCase(service.getExamById(examId).getStatus()))
+        {
+            throw new org.springframework.security.access.AccessDeniedException("This exam is not open yet");
+        }
         return ResponseEntity.ok(
                 service.getQuestionsByExamId(examId));
     }
@@ -201,18 +206,16 @@ public class ExamController
     // INTERNAL ANSWER KEY
     // =========================
 
-    @PreAuthorize("hasAnyRole('Admin', 'Student')")
+    // Instructors, and EvaluationService with its own service token (role Service) while grading
+    @PreAuthorize("hasAnyRole('Admin', 'Student', 'Service')")
     @GetMapping("/{examId}/answer-key")
     public ResponseEntity<List<AnswerKeyResponse>> getAnswerKey(
-            @PathVariable Long examId,
-            @RequestHeader(
-                    value = "X-Service-Name",
-                    required = false) String serviceName)
+            @PathVariable Long examId)
     {
-        if (!"evaluation-service".equals(serviceName))
+        if (CurrentUser.isStudent())
         {
-            return new ResponseEntity<>(
-                    HttpStatus.FORBIDDEN);
+            // handled by GlobalExceptionHandler -> 403 with a JSON message
+            throw new org.springframework.security.access.AccessDeniedException("Only instructors can view the answer key");
         }
 
         return ResponseEntity.ok(

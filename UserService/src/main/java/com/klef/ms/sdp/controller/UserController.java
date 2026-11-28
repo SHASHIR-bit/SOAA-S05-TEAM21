@@ -42,7 +42,15 @@ public class UserController {
 	
 
 	@PostMapping("/createUser")
-	public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest request) {
+	public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest request,
+			org.springframework.security.core.Authentication auth) {
+		// public sign-up creates students only; instructor accounts need an instructor's token
+		boolean callerIsAdmin = auth != null && auth.getAuthorities().stream()
+				.anyMatch(a -> "ROLE_Admin".equals(a.getAuthority()));
+		if (request.getRole() == Roles.Admin && !callerIsAdmin) {
+			throw new org.springframework.security.access.AccessDeniedException(
+					"Only an instructor can create instructor accounts");
+		}
 		UserResponse response = service.createUser(request);
 		return ResponseEntity.ok(response);
 	}

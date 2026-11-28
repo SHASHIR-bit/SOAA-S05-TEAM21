@@ -104,7 +104,8 @@ class UserServiceImplTest {
         User user = createSampleUser(24L, "admin@klef.edu", Roles.Admin, true);
         when(repo.findByEmail("admin@klef.edu")).thenReturn(Optional.of(user));
         when(encoder.matches("SecretPass", "encodedPassword")).thenReturn(true);
-        when(jwtUtil.generateToken(any(org.springframework.security.core.userdetails.UserDetails.class)))
+        // the token carries the role and the user id ("uid")
+        when(jwtUtil.generateToken(java.util.Map.of("role", "ROLE_Admin", "uid", 24L), "admin@klef.edu"))
                 .thenReturn("mock.jwt.token");
 
         LoginResponse response = userService.loginUser(request);

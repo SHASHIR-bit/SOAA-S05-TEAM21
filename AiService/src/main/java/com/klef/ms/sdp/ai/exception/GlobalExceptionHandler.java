@@ -52,6 +52,16 @@ public class GlobalExceptionHandler {
         body.put("message", "Access denied: Admin role required to generate exams via AI.");
         return new ResponseEntity<>(body, HttpStatus.FORBIDDEN);
     }
+    // Malformed JSON or a wrong field type is the caller's mistake: 400, not 500
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<java.util.Map<String, Object>> handleUnreadableBody(
+            org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        java.util.Map<String, Object> response = new java.util.HashMap<>();
+        response.put("status", 400);
+        response.put("message", "Request body is not valid JSON or has a field of the wrong type");
+        return ResponseEntity.badRequest().body(response);
+    }
+
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {

@@ -16,9 +16,11 @@ public class ExamRequest
     @NotBlank(message = "Description is required")
     private String description;
 
+    @NotNull(message = "Duration is required")
     @Positive(message = "Duration must be positive")
     private Integer duration;
 
+    @NotNull(message = "Total marks is required")
     @Positive(message = "Total marks must be positive")
     private Integer totalMarks;
 

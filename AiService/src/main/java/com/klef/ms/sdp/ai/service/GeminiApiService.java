@@ -37,7 +37,16 @@ public class GeminiApiService {
     @Value("${gemini.api.url:https://generativelanguage.googleapis.com/v1beta/models}")
     private String baseUrl;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    // a hung model must fail fast so the fallback model gets a turn (nginx gives up after 120 s)
+    private final RestTemplate restTemplate = createRestTemplate();
+
+    private static RestTemplate createRestTemplate() {
+        org.springframework.http.client.SimpleClientHttpRequestFactory factory =
+                new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(java.time.Duration.ofSeconds(10));
+        factory.setReadTimeout(java.time.Duration.ofSeconds(45));
+        return new RestTemplate(factory);
+    }
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public boolean isApiKeyConfigured() {
@@ -45,13 +54,11 @@ public class GeminiApiService {
     }
 
     public AiGeneratedExamResponse generateExamContent(AiGenerateExamRequest request) {
-        String apiKey = (request.getApiKey() != null && !request.getApiKey().trim().isEmpty())
-                ? request.getApiKey().trim()
-                : this.configuredApiKey;
+        String apiKey = this.configuredApiKey; // server-side key only; callers never supply one
 
         if (apiKey == null || apiKey.trim().isEmpty()) {
             throw new IllegalArgumentException(
-                    "Gemini API key is required. Please supply it in the request or configure 'gemini.api.key'."
+                    "Gemini API key is not configured. Set GEMINI_API_KEY or add it to AiService/.env, then restart AiService."
             );
         }
 
@@ -88,7 +95,7 @@ public class GeminiApiService {
 
         String responseBody = null;
         try {
-            String primaryUrl = String.format("%s/%s:generateContent?key=%s", baseUrl, defaultModel, apiKey);
+            String primaryUrl = String.format("%s/%s:generateContent", baseUrl, defaultModel);
             ResponseEntity<String> response = restTemplate.exchange(primaryUrl, HttpMethod.POST, entity, String.class);
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 responseBody = response.getBody();
@@ -100,7 +107,7 @@ public class GeminiApiService {
 
         if (responseBody == null) {
             try {
-                String fallbackUrl = String.format("%s/%s:generateContent?key=%s", baseUrl, fallbackModel, apiKey);
+                String fallbackUrl = String.format("%s/%s:generateContent", baseUrl, fallbackModel);
                 ResponseEntity<String> fbResponse = restTemplate.exchange(fallbackUrl, HttpMethod.POST, entity, String.class);
                 if (fbResponse.getStatusCode().is2xxSuccessful() && fbResponse.getBody() != null) {
                     responseBody = fbResponse.getBody();

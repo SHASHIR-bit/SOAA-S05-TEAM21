@@ -15,5 +15,6 @@
         <module>EvaluationService</module>
         <module>UserService</module>
         <module>ExamService</module>
+        <module>IntegrationTesting</module>
     </modules>
 </project>

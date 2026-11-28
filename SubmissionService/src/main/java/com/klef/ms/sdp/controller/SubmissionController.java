@@ -17,6 +17,7 @@ import com.klef.ms.sdp.dto.EvaluationResponseDto;
 import com.klef.ms.sdp.dto.StartSubmissionRequest;
 import com.klef.ms.sdp.dto.SubmissionResponse;
 import com.klef.ms.sdp.entity.Submission;
+import com.klef.ms.sdp.security.CurrentUser;
 import com.klef.ms.sdp.service.SubmissionService;
 
 import jakarta.validation.Valid;
@@ -33,6 +34,7 @@ public class SubmissionController {
     @PreAuthorize("hasRole('Student')")
     @PostMapping("/start")
     public ResponseEntity<SubmissionResponse> startExam(@Valid @RequestBody StartSubmissionRequest request) {
+        CurrentUser.requireOwner(request.studentId());
         Submission submission = new Submission();
         submission.setStudentId(request.studentId());
         submission.setExamId(request.examId());
@@ -45,6 +47,7 @@ public class SubmissionController {
     @PreAuthorize("hasRole('Student')")
     @PutMapping("/{id}/submit")
     public ResponseEntity<SubmissionResponse> submitExam(@PathVariable("id") Long id) {
+        requireOwnerOfSubmission(id);
         Submission updated = submissionService.submitExam(id);
         return ResponseEntity.ok(SubmissionResponse.fromEntity(updated));
     }
@@ -54,6 +57,7 @@ public class SubmissionController {
     @GetMapping("/{id}")
     public ResponseEntity<SubmissionResponse> getSubmissionById(@PathVariable("id") Long id) {
         Submission submission = submissionService.getSubmissionById(id);
+        CurrentUser.requireOwner(submission.getStudentId());
         return ResponseEntity.ok(SubmissionResponse.fromEntity(submission));
     }
 
@@ -61,6 +65,7 @@ public class SubmissionController {
     @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<SubmissionResponse>> getSubmissionsByStudent(@PathVariable("studentId") Long studentId) {
+        CurrentUser.requireOwner(studentId);
         List<Submission> submissions = submissionService.getSubmissionsByStudent(studentId);
         List<SubmissionResponse> responseList = submissions.stream()
                 .map(SubmissionResponse::fromEntity)
@@ -83,7 +88,15 @@ public class SubmissionController {
     @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/{id}/evaluation")
     public ResponseEntity<EvaluationResponseDto> getEvaluationForSubmission(@PathVariable("id") Long id) {
+        requireOwnerOfSubmission(id);
         EvaluationResponseDto evaluation = submissionService.getEvaluationBySubmissionId(id);
         return ResponseEntity.ok(evaluation);
+    }
+
+    // only students are limited to their own attempts, so only look the attempt up for them
+    private void requireOwnerOfSubmission(Long id) {
+        if (CurrentUser.isStudent()) {
+            CurrentUser.requireOwner(submissionService.getSubmissionById(id).getStudentId());
+        }
     }
 }
