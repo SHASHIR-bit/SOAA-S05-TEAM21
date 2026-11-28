@@ -17,6 +17,7 @@ import com.klef.ms.sdp.dto.AutoEvaluateRequest;
 import com.klef.ms.sdp.dto.EvaluateSubmissionRequest;
 import com.klef.ms.sdp.dto.EvaluationResponse;
 import com.klef.ms.sdp.entity.Evaluation;
+import com.klef.ms.sdp.security.CurrentUser;
 import com.klef.ms.sdp.service.EvaluationService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -57,6 +58,7 @@ public class EvaluationController {
     @PostMapping("/auto")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<EvaluationResponse> autoEvaluateSubmission(@Valid @RequestBody AutoEvaluateRequest request) {
+        CurrentUser.requireOwner(request.studentId());
         Evaluation evaluated = evaluationService.autoEvaluateSubmission(request);
         return new ResponseEntity<>(EvaluationResponse.fromEntity(evaluated), HttpStatus.CREATED);
     }
@@ -70,6 +72,7 @@ public class EvaluationController {
     @GetMapping("/{id}")
     public ResponseEntity<EvaluationResponse> getEvaluationById(@PathVariable("id") Long id) {
         Evaluation evaluation = evaluationService.getEvaluationById(id);
+        CurrentUser.requireOwner(evaluation.getStudentId());
         return ResponseEntity.ok(EvaluationResponse.fromEntity(evaluation));
     }
 
@@ -82,6 +85,7 @@ public class EvaluationController {
     @GetMapping("/submission/{submissionId}")
     public ResponseEntity<EvaluationResponse> getEvaluationBySubmissionId(@PathVariable("submissionId") Long submissionId) {
         Evaluation evaluation = evaluationService.getEvaluationBySubmissionId(submissionId);
+        CurrentUser.requireOwner(evaluation.getStudentId());
         return ResponseEntity.ok(EvaluationResponse.fromEntity(evaluation));
     }
 
@@ -89,6 +93,7 @@ public class EvaluationController {
     @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<EvaluationResponse>> getEvaluationsByStudentId(@PathVariable("studentId") Long studentId) {
+        CurrentUser.requireOwner(studentId);
         List<Evaluation> evaluations = evaluationService.getEvaluationsByStudentId(studentId);
         List<EvaluationResponse> responseList = evaluations.stream()
                 .map(EvaluationResponse::fromEntity)

@@ -155,15 +155,14 @@ class ExamControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /exam/{examId}/answer-key with evaluation-service header should return answer key list")
-    void getAnswerKey_withServiceHeader_shouldReturnAnswerKeys() throws Exception {
+    @DisplayName("GET /exam/{examId}/answer-key for a non-student caller should return answer key list")
+    void getAnswerKey_forNonStudent_shouldReturnAnswerKeys() throws Exception {
         AnswerKeyResponse key1 = AnswerKeyResponse.builder().questionId(1L).correctOption("A").marks(20).build();
         AnswerKeyResponse key2 = AnswerKeyResponse.builder().questionId(2L).correctOption("B").marks(20).build();
 
         when(examService.getAnswerKey(7L)).thenReturn(List.of(key1, key2));
 
-        mockMvc.perform(get("/exam/7/answer-key")
-                        .header("X-Service-Name", "evaluation-service"))
+        mockMvc.perform(get("/exam/7/answer-key"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].correctOption").value("A"))

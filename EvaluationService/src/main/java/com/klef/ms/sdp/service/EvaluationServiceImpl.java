@@ -43,13 +43,22 @@ public class EvaluationServiceImpl implements EvaluationService {
     @Transactional
     public Evaluation evaluateSubmission(EvaluateSubmissionRequest request) {
         // 1. Cross-service validation: Verify submission exists in SubmissionService via Feign
+        SubmissionResponseDto submission;
         try {
-            SubmissionResponseDto submission = submissionClient.getSubmissionById(request.submissionId());
-            if (submission == null) {
-                throw new ResourceNotFoundException("Submission ID " + request.submissionId() + " does not exist.");
-            }
+            submission = submissionClient.getSubmissionById(request.submissionId());
+        } catch (feign.FeignException.Forbidden e) {
+            // SubmissionService refused: the caller doesn't own this attempt
+            throw new org.springframework.security.access.AccessDeniedException("You can only grade your own submission");
         } catch (Exception e) {
             throw new ResourceNotFoundException("Failed to verify submission with SubmissionService: " + e.getMessage());
+        }
+        if (submission == null) {
+            throw new ResourceNotFoundException("Submission ID " + request.submissionId() + " does not exist.");
+        }
+        // the attempt must belong to this student and this exam
+        if (!java.util.Objects.equals(submission.studentId(), request.studentId())
+                || !java.util.Objects.equals(submission.examId(), request.examId())) {
+            throw new org.springframework.security.access.AccessDeniedException("This submission does not match the student and exam given");
         }
 
         // 2. Proceed with evaluation creation/update
@@ -72,13 +81,22 @@ public class EvaluationServiceImpl implements EvaluationService {
     @Transactional
     public Evaluation autoEvaluateSubmission(AutoEvaluateRequest request) {
         // 1. Cross-service validation: Verify submission exists in SubmissionService via Feign
+        SubmissionResponseDto submission;
         try {
-            SubmissionResponseDto submission = submissionClient.getSubmissionById(request.submissionId());
-            if (submission == null) {
-                throw new ResourceNotFoundException("Submission ID " + request.submissionId() + " does not exist.");
-            }
+            submission = submissionClient.getSubmissionById(request.submissionId());
+        } catch (feign.FeignException.Forbidden e) {
+            // SubmissionService refused: the caller doesn't own this attempt
+            throw new org.springframework.security.access.AccessDeniedException("You can only grade your own submission");
         } catch (Exception e) {
             throw new ResourceNotFoundException("Failed to verify submission with SubmissionService: " + e.getMessage());
+        }
+        if (submission == null) {
+            throw new ResourceNotFoundException("Submission ID " + request.submissionId() + " does not exist.");
+        }
+        // the attempt must belong to this student and this exam
+        if (!java.util.Objects.equals(submission.studentId(), request.studentId())
+                || !java.util.Objects.equals(submission.examId(), request.examId())) {
+            throw new org.springframework.security.access.AccessDeniedException("This submission does not match the student and exam given");
         }
 
         // 2. Fetch Answer Key from ExamService via Feign
@@ -88,7 +106,7 @@ public class EvaluationServiceImpl implements EvaluationService {
 
         List<AnswerKeyResponseDto> answerKeyList;
         try {
-            answerKeyList = examClient.getAnswerKey(request.examId(), "evaluation-service");
+            answerKeyList = examClient.getAnswerKey(request.examId());
         } catch (Exception e) {
             throw new ResourceNotFoundException("Failed to retrieve answer key from ExamService: " + e.getMessage());
         }

@@ -124,7 +124,7 @@ class ExamPipelineEndToEndTest {
         private List<AnswerKeyResponseDto> stubbed;
         void stub(Long examId, List<AnswerKeyResponseDto> list) { this.stubbed = list; }
         @Override
-        public List<AnswerKeyResponseDto> getAnswerKey(Long examId, String serviceName) { return stubbed; }
+        public List<AnswerKeyResponseDto> getAnswerKey(Long examId) { return stubbed; }
     }
 
     private static class InMemoryEvaluationRepo implements EvaluationRepository {

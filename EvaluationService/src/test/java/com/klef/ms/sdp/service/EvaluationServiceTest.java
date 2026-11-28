@@ -316,7 +316,7 @@ class EvaluationServiceTest {
         }
 
         @Override
-        public List<AnswerKeyResponseDto> getAnswerKey(Long examId, String serviceName) {
+        public List<AnswerKeyResponseDto> getAnswerKey(Long examId) {
             List<AnswerKeyResponseDto> list = answerKeys.get(examId);
             if (list == null) {
                 throw new RuntimeException("Answer key not found for exam ID: " + examId);

@@ -39,8 +39,20 @@ public class SecurityConfig {
 
     // Forward the caller's JWT on Feign calls so the other service's role checks pass
     @Bean
-    public RequestInterceptor forwardJwt() {
+    public RequestInterceptor forwardJwt(@org.springframework.beans.factory.annotation.Value("${jwt.secret}") String secret) {
+        javax.crypto.SecretKey key = io.jsonwebtoken.security.Keys.hmacShaKeyFor(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return template -> {
+            // ExamService only hands the answer key to instructors or to this service, so call it as the service
+            if ("exam-service".equals(template.feignTarget().name())) {
+                String serviceToken = io.jsonwebtoken.Jwts.builder()
+                        .subject("evaluation-service")
+                        .claim("role", "ROLE_Service")
+                        .expiration(new java.util.Date(System.currentTimeMillis() + 60_000))
+                        .signWith(key)
+                        .compact();
+                template.header("Authorization", "Bearer " + serviceToken);
+                return;
+            }
             if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
                 String header = attrs.getRequest().getHeader("Authorization");
                 if (header != null) {

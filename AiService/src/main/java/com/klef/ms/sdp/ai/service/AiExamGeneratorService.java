@@ -31,7 +31,7 @@ public class AiExamGeneratorService {
         AiGeneratedExamResponse response = geminiApiService.generateExamContent(request);
 
         // 2. If autoPublish is requested, persist directly to ExamService
-        if (request.isAutoPublish()) {
+        if (Boolean.TRUE.equals(request.getAutoPublish())) {
             return publishToExamService(response, request.getCreatedBy());
         }
 

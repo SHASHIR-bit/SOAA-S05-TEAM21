@@ -53,6 +53,8 @@ public class JwtFilter extends OncePerRequestFilter {
             UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                     claims.getSubject(), null,
                     role == null ? List.of() : List.of(new SimpleGrantedAuthority(role)));
+            Object uid = claims.get("uid"); // user id, set by UserService at login
+            auth.setDetails(uid instanceof Number n ? n.longValue() : null);
             SecurityContextHolder.getContext().setAuthentication(auth);
         } catch (JwtException | IllegalArgumentException e) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

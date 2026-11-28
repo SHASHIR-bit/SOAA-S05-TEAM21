@@ -82,11 +82,23 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleAccessDenied(
             org.springframework.security.access.AccessDeniedException exception) {
 
+        String reason = exception.getMessage();
         return buildResponse(
                 HttpStatus.FORBIDDEN,
-                "Access is denied: insufficient permissions"
+                reason == null || reason.equals("Access Denied")
+                        ? "Access is denied: insufficient permissions" : reason
         );
     }
+    // Malformed JSON or a wrong field type is the caller's mistake: 400, not 500
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<java.util.Map<String, Object>> handleUnreadableBody(
+            org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        java.util.Map<String, Object> response = new java.util.HashMap<>();
+        response.put("status", 400);
+        response.put("message", "Request body is not valid JSON or has a field of the wrong type");
+        return ResponseEntity.badRequest().body(response);
+    }
+
 
     // Generic exception
     @ExceptionHandler(Exception.class)

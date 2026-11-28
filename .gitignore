@@ -20,3 +20,12 @@ target/
 # Local test scripts
 *.ps1
 
+
+# Local secrets (e.g. AiService/.env with GEMINI_API_KEY)
+.env
+**/.env
+
+# Local design-tool files (Impeccable), not part of the app
+.impeccable/
+PRODUCT.md
+DESIGN.md

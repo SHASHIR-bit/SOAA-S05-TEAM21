@@ -3,570 +3,356 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduAssess — Cloud Examination & Evaluation Platform</title>
+    <title>EduAssess · Online exams, graded on submit</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-    <!-- Top Navigation Bar -->
-    <header class="navbar">
-        <div class="nav-container">
-            <div class="brand">
-                <span class="brand-logo">🎓</span>
-                <div class="brand-info">
-                    <span class="brand-name">EduAssess</span>
-                    <span class="brand-tag">Cloud Microservices v2.0</span>
-                </div>
-            </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-refresh" viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5V7h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+        <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5V10l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+        <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 6l4 4-4 4M16 10H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </svg>
 
-            <div class="nav-middle">
-                <div class="gateway-status" id="gatewayStatus">
+    <!-- Top bar (signed-in only) -->
+    <header class="topbar d-none" id="topbar">
+        <div class="topbar-inner">
+            <span class="wordmark">EduAssess</span>
+            <div class="topbar-right">
+                <div class="gateway-status" id="gatewayStatus" role="status">
                     <span class="status-dot checking"></span>
-                    <span id="gatewayStatusText">Checking Gateway (9090)...</span>
+                    <span id="gatewayStatusText">Checking gateway…</span>
                 </div>
-            </div>
-
-            <div class="nav-right" id="navAuthSection">
-                <!-- Injected via JS depending on login status -->
-                <button class="btn btn-outline btn-sm" onclick="showAuthModal('login')">Sign In</button>
-                <button class="btn btn-primary btn-sm" onclick="showAuthModal('register')">Register</button>
+                <div class="nav-auth" id="navAuthSection"></div>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="main-content">
+    <!-- Global alert -->
+    <div id="globalAlert" class="alert d-none" role="alert">
+        <span class="alert-msg"></span>
+        <button class="alert-close" onclick="hideAlert()" aria-label="Dismiss"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
 
-        <!-- Global Alert Banner -->
-        <div id="globalAlert" class="alert d-none">
-            <span class="alert-icon"></span>
-            <span class="alert-msg"></span>
-            <button class="alert-close" onclick="hideAlert()">&times;</button>
+    <!-- SIGN-IN PAGE -->
+    <section id="guestHero" class="auth-page">
+        <div class="auth-sheet">
+            <span class="wordmark wordmark-lg">EduAssess</span>
+            <div class="auth-pitch">
+                <h1>Sit the exam.<br>See your score the moment you submit.</h1>
+                <p>Multiple-choice exams with a live timer, graded on the server against an answer key you never see. Every result is kept, so you can watch your scores move over the semester.</p>
+                <p class="pipeline">User, Exam, Submission and Evaluation services, behind one API Gateway.</p>
+            </div>
+            <figure class="auth-plot">
+                <svg viewBox="0 0 560 140" role="img" aria-label="Sample score history: eight attempts rising from 48% to 92%">
+                    <polyline class="plot-line" points="0,125 80,106 160,115 240,77 320,67 400,38 480,48 552,19"/>
+                    <g class="plot-pt"><circle cx="0" cy="125" r="5"/><circle cx="80" cy="106" r="5"/><circle cx="160" cy="115" r="5"/><circle cx="240" cy="77" r="5"/><circle cx="320" cy="67" r="5"/><circle cx="400" cy="38" r="5"/><circle cx="480" cy="48" r="5"/></g>
+                    <circle class="plot-now" cx="552" cy="19" r="7"/>
+                    <text class="plot-label" x="500" y="12">92%</text>
+                </svg>
+                <figcaption>Sample score history, 8 attempts</figcaption>
+            </figure>
         </div>
 
-        <!-- HERO / GUEST SECTION -->
-        <section id="guestHero" class="hero-section">
-            <div class="hero-content">
-                <span class="badge badge-primary">Distributed SOA Platform</span>
-                <h1 class="hero-title">Automated Exam Evaluation & Assessment Platform</h1>
-                <p class="hero-subtitle">
-                    Integrated microservices architecture powered by Spring Boot 4, Spring Cloud Gateway, OpenFeign, and PostgreSQL on Supabase.
-                </p>
-                <div class="hero-actions">
-                    <button class="btn btn-primary btn-lg" onclick="showAuthModal('login')">Get Started / Sign In</button>
-                    <button class="btn btn-secondary btn-lg" onclick="showQuickTestModal()">⚡ Quick Demo Login</button>
+        <div class="auth-panel">
+            <div class="auth-box">
+                <div class="seg" role="tablist" aria-label="Account">
+                    <button role="tab" id="tabLogin" class="seg-btn active" aria-selected="true" onclick="showAuthModal('login')">Sign in</button>
+                    <button role="tab" id="tabRegister" class="seg-btn" aria-selected="false" onclick="showAuthModal('register')">Create account</button>
+                </div>
+
+                <h2 id="authModalTitle">Sign in</h2>
+                <p class="auth-lede" id="authLede">Use the email you registered with.</p>
+
+                <form id="loginForm" onsubmit="handleLoginSubmit(event)" novalidate>
+                    <div class="field">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" class="input" required autocomplete="email" placeholder="you@college.edu">
+                    </div>
+                    <div class="field">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="input" required autocomplete="current-password">
+                    </div>
+                    <p class="form-error d-none" id="loginError" role="alert"></p>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">Sign in</button>
+                </form>
+
+                <form id="registerForm" class="d-none" onsubmit="handleRegisterSubmit(event)" novalidate>
+                    <div class="field">
+                        <label for="regName">Full name</label>
+                        <input type="text" id="regName" class="input" required autocomplete="name">
+                    </div>
+                    <div class="field">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" class="input" required autocomplete="email" placeholder="you@college.edu">
+                    </div>
+                    <div class="field">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" class="input" required minlength="6" autocomplete="new-password">
+                        <span class="hint">At least 6 characters.</span>
+                    </div>
+                    <input type="hidden" id="regRole" value="Student">
+                    <p class="hint register-note">Accounts created here are student accounts. Instructor accounts are added by an existing instructor.</p>
+                    <p class="form-error d-none" id="registerError" role="alert"></p>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">Create account</button>
+                </form>
+
+                <div class="gateway-status gateway-status-auth" id="gatewayStatusAuth" role="status">
+                    <span class="status-dot checking"></span>
+                    <span>Checking gateway…</span>
                 </div>
             </div>
+        </div>
+    </section>
 
-            <div class="service-cards-grid">
-                <div class="service-card">
-                    <div class="card-icon">🔐</div>
-                    <h3>User Service</h3>
-                    <p>Stateless JWT authentication & role-based access control on port 8001.</p>
-                </div>
-                <div class="service-card">
-                    <div class="card-icon">📝</div>
-                    <h3>Exam Service</h3>
-                    <p>Question banks, exam scheduling & internal answer keys on port 8082.</p>
-                </div>
-                <div class="service-card">
-                    <div class="card-icon">⏱️</div>
-                    <h3>Submission Service</h3>
-                    <p>Attempt lifecycle & timing management with OpenFeign on port 9004.</p>
-                </div>
-                <div class="service-card">
-                    <div class="card-icon">⚡</div>
-                    <h3>Evaluation Service</h3>
-                    <p>Automated grading engine comparing answers to key on port 9005.</p>
-                </div>
-            </div>
-        </section>
+    <main class="workspace">
 
-        <!-- ADMIN DASHBOARD -->
-        <section id="adminDashboard" class="dashboard-section d-none">
-            <div class="dashboard-header">
+        <!-- ADMIN CONSOLE -->
+        <section id="adminDashboard" class="page d-none">
+            <div class="page-head">
                 <div>
-                    <h2>Instructor & Admin Console</h2>
-                    <p class="text-muted">Manage examinations, question repositories, and review student performances.</p>
+                    <h1>Admin console</h1>
+                    <p class="summary">
+                        <span><b id="adminTotalExams">0</b> exams</span>
+                        <span><b id="adminActiveExams">0</b> active</span>
+                        <span><b id="adminTotalQuestions">0</b> questions in selected exam</span>
+                        <span><b id="adminTotalSubmissions">0</b> evaluations in selected exam</span>
+                    </p>
                 </div>
-                <div class="header-actions">
-                    <button class="btn btn-warning" onclick="showAiExamModal()">✨ AI Auto-Generate Exam</button>
-                    <button class="btn btn-primary" onclick="showCreateExamModal()">+ Create New Exam</button>
-                    <button class="btn btn-secondary" onclick="loadAllExams()">🔄 Refresh</button>
-                </div>
-            </div>
-
-            <!-- Stats Bar -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <span class="stat-label">Total Exams</span>
-                    <span class="stat-value" id="adminTotalExams">0</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-label">Active Papers</span>
-                    <span class="stat-value text-success" id="adminActiveExams">0</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-label">Total Questions</span>
-                    <span class="stat-value" id="adminTotalQuestions">0</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-label">Submissions Evaluated</span>
-                    <span class="stat-value text-primary" id="adminTotalSubmissions">0</span>
+                <div class="page-actions">
+                    <button class="btn btn-ghost" onclick="loadAllExams()"><svg class="icon"><use href="#i-refresh"/></svg>Refresh</button>
+                    <button class="btn btn-ghost" onclick="showInstructorModal()">Add instructor</button>
+                    <button class="btn btn-secondary" onclick="showAiExamModal()">Generate with AI</button>
+                    <button class="btn btn-primary" onclick="showCreateExamModal()"><svg class="icon"><use href="#i-plus"/></svg>New exam</button>
                 </div>
             </div>
 
-            <!-- Admin Tabs -->
-            <div class="tab-nav">
-                <button class="tab-btn active" onclick="switchAdminTab('examsTab')">Exams Repository</button>
-                <button class="tab-btn" onclick="switchAdminTab('questionsTab')">Question Bank</button>
-                <button class="tab-btn" onclick="switchAdminTab('evaluationsTab')">Evaluation Logs</button>
+            <div class="tabs" role="tablist">
+                <button class="tab-btn active" onclick="switchAdminTab('examsTab')">Exams</button>
+                <button class="tab-btn" onclick="switchAdminTab('questionsTab')">Questions</button>
+                <button class="tab-btn" onclick="switchAdminTab('evaluationsTab')">Evaluations</button>
             </div>
 
-            <!-- Tab 1: Exams Table -->
-            <div id="examsTab" class="tab-pane active">
-                <div class="table-container">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Exam ID</th>
-                                <th>Title</th>
-                                <th>Duration</th>
-                                <th>Total Marks</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminExamsTableBody">
-                            <tr><td colspan="6" class="text-center py-4 text-muted">Loading exams...</td></tr>
-                        </tbody>
+            <div id="examsTab" class="tab-pane">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th class="num">ID</th><th>Exam</th><th class="num">Duration</th><th class="num">Marks</th><th>Status</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody id="adminExamsTableBody"><tr><td colspan="6" class="empty">Loading exams…</td></tr></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- Tab 2: Questions Table -->
             <div id="questionsTab" class="tab-pane d-none">
-                <div class="tab-header-inline">
-                    <div class="select-exam-wrap">
-                        <label for="adminExamSelect">Select Exam:</label>
-                        <select id="adminExamSelect" class="form-select" onchange="loadQuestionsForSelectedExam()">
-                            <option value="">-- Choose Exam --</option>
-                        </select>
-                    </div>
-                    <button class="btn btn-primary btn-sm" onclick="showAddQuestionModal()">+ Add Question to Exam</button>
+                <div class="toolbar">
+                    <label for="adminExamSelect">Exam</label>
+                    <select id="adminExamSelect" class="input select" onchange="loadQuestionsForSelectedExam()"><option value="">Choose an exam</option></select>
+                    <button class="btn btn-secondary btn-sm toolbar-end" onclick="showAddQuestionModal()"><svg class="icon"><use href="#i-plus"/></svg>Add question</button>
                 </div>
-
-                <div class="table-container">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>QID</th>
-                                <th>Question Text</th>
-                                <th>Options (A / B / C / D)</th>
-                                <th>Correct Key</th>
-                                <th>Marks</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminQuestionsTableBody">
-                            <tr><td colspan="6" class="text-center py-4 text-muted">Select an exam above to view questions.</td></tr>
-                        </tbody>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th class="num">ID</th><th>Question</th><th>Options</th><th class="num">Marks</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody id="adminQuestionsTableBody"><tr><td colspan="5" class="empty">Choose an exam to see its questions.</td></tr></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- Tab 3: Evaluation Logs -->
             <div id="evaluationsTab" class="tab-pane d-none">
-                <div class="tab-header-inline">
-                    <div class="select-exam-wrap">
-                        <label for="adminEvalExamSelect">Filter by Exam:</label>
-                        <select id="adminEvalExamSelect" class="form-select" onchange="loadEvaluationsForExam()">
-                            <option value="">-- Choose Exam --</option>
-                        </select>
-                    </div>
+                <div class="toolbar">
+                    <label for="adminEvalExamSelect">Exam</label>
+                    <select id="adminEvalExamSelect" class="input select" onchange="loadEvaluationsForExam()"><option value="">Choose an exam</option></select>
                 </div>
-
-                <div class="table-container">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Eval ID</th>
-                                <th>Submission ID</th>
-                                <th>Student ID</th>
-                                <th>Exam ID</th>
-                                <th>Score / Max</th>
-                                <th>Status</th>
-                                <th>Remarks</th>
-                                <th>Evaluated At</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminEvaluationsTableBody">
-                            <tr><td colspan="8" class="text-center py-4 text-muted">Select an exam to view evaluated submissions.</td></tr>
-                        </tbody>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th class="num">ID</th><th class="num">Submission</th><th class="num">Student</th><th class="num">Score</th><th>Status</th><th>Remarks</th><th>Evaluated</th></tr></thead>
+                        <tbody id="adminEvaluationsTableBody"><tr><td colspan="7" class="empty">Choose an exam to see its graded submissions.</td></tr></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
         <!-- STUDENT PORTAL -->
-        <section id="studentPortal" class="dashboard-section d-none">
-            <div class="dashboard-header">
+        <section id="studentPortal" class="page d-none">
+            <div class="page-head">
                 <div>
-                    <h2>Student Examination Portal</h2>
-                    <p class="text-muted">Take scheduled examinations with live automated grading and view your score history.</p>
+                    <h1 id="studentGreeting">Your exams</h1>
+                    <p class="page-lede">Start an exam when you're ready. The timer begins as soon as it opens.</p>
                 </div>
-                <div class="header-actions">
-                    <button class="btn btn-secondary" onclick="loadStudentExams()">🔄 Refresh Catalog</button>
-                </div>
-            </div>
-
-            <!-- Student Tabs -->
-            <div class="tab-nav">
-                <button class="tab-btn active" onclick="switchStudentTab('studentCatalogTab')">Available Examinations</button>
-                <button class="tab-btn" onclick="switchStudentTab('studentHistoryTab')">My Evaluation History</button>
-            </div>
-
-            <!-- Tab 1: Available Exams -->
-            <div id="studentCatalogTab" class="tab-pane active">
-                <div class="cards-grid" id="studentExamsGrid">
-                    <!-- Injected dynamically -->
-                    <div class="card p-4 text-center text-muted">Loading available exams...</div>
+                <div class="page-actions">
+                    <button class="btn btn-ghost" onclick="loadStudentExams(); loadStudentHistory();"><svg class="icon"><use href="#i-refresh"/></svg>Refresh</button>
                 </div>
             </div>
 
-            <!-- Tab 2: My Evaluation History -->
+            <div class="tabs" role="tablist">
+                <button class="tab-btn active" onclick="switchStudentTab('studentCatalogTab')">Available exams</button>
+                <button class="tab-btn" onclick="switchStudentTab('studentHistoryTab')">My results</button>
+            </div>
+
+            <div id="studentCatalogTab" class="tab-pane">
+                <ul class="exam-list" id="studentExamsGrid"><li class="empty">Loading exams…</li></ul>
+            </div>
+
             <div id="studentHistoryTab" class="tab-pane d-none">
-                <div class="table-container">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Evaluation ID</th>
-                                <th>Exam ID</th>
-                                <th>Submission ID</th>
-                                <th>Score Earned</th>
-                                <th>Max Score</th>
-                                <th>Percentage</th>
-                                <th>Remarks</th>
-                                <th>Date & Time</th>
-                            </tr>
-                        </thead>
-                        <tbody id="studentHistoryTableBody">
-                            <tr><td colspan="8" class="text-center py-4 text-muted">No evaluations found yet.</td></tr>
-                        </tbody>
+                <figure class="history-plot graph" id="historyPlot">
+                    <svg id="historySvg" role="img" aria-label="Your score history"></svg>
+                    <figcaption id="historyCaption">Your scores, oldest to newest</figcaption>
+                </figure>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Exam</th><th class="num">Score</th><th class="num">Percent</th><th>Remarks</th><th>Graded</th></tr></thead>
+                        <tbody id="studentHistoryTableBody"><tr><td colspan="5" class="empty">No results yet. Finish an exam and your score appears here.</td></tr></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- LIVE EXAM TAKING VIEW (FULL SCREEN MODE) -->
-        <section id="examLiveSection" class="exam-live-section d-none">
-            <div class="exam-live-container">
-                <div class="exam-live-header">
-                    <div class="exam-live-info">
-                        <span class="badge badge-success">Attempt In Progress</span>
-                        <h2 id="liveExamTitle">Exam Title</h2>
-                        <span id="liveExamDetails" class="text-muted">Duration: 60 mins | Total Marks: 100</span>
+        <!-- LIVE EXAM -->
+        <section id="examLiveSection" class="exam d-none">
+            <div class="exam-bar">
+                <div class="exam-bar-inner">
+                    <div class="exam-title">
+                        <h1 id="liveExamTitle">Exam</h1>
+                        <span id="liveExamDetails" class="muted"></span>
                     </div>
-                    <div class="exam-timer-box">
-                        <span class="timer-label">Time Remaining</span>
-                        <span class="timer-digits" id="liveTimerDisplay">60:00</span>
-                    </div>
+                    <span id="answeredCountText" class="exam-count"></span>
+                    <div class="timer" id="liveTimer"><svg class="icon"><use href="#i-clock"/></svg><span class="timer-digits" id="liveTimerDisplay">00:00</span></div>
                 </div>
+                <div class="exam-progress"><div class="exam-progress-bar" id="examProgressBar"></div></div>
+            </div>
 
-                <div class="exam-progress-bar-wrap">
-                    <div class="exam-progress-bar" id="examProgressBar" style="width: 0%;"></div>
-                </div>
-                <div class="exam-progress-text">
-                    <span id="answeredCountText">Answered 0 of 0 questions</span>
-                </div>
+            <ol id="liveQuestionsContainer" class="questions"></ol>
 
-                <!-- Questions List Container -->
-                <div id="liveQuestionsContainer" class="questions-list">
-                    <!-- Injected dynamically -->
-                </div>
-
-                <div class="exam-submit-footer">
-                    <button class="btn btn-outline btn-lg" onclick="cancelExamAttempt()">Cancel Attempt</button>
-                    <button class="btn btn-primary btn-lg" onclick="confirmAndSubmitExam()">🚀 Submit Exam & Auto-Grade</button>
-                </div>
+            <div class="exam-foot">
+                <button class="btn btn-ghost" onclick="cancelExamAttempt()">Cancel attempt</button>
+                <button class="btn btn-primary btn-lg" onclick="confirmAndSubmitExam()">Submit for grading</button>
             </div>
         </section>
-
     </main>
 
-    <!-- AUTH MODAL -->
-    <div id="authModal" class="modal-backdrop d-none">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <h3 id="authModalTitle">Sign In</h3>
-                <button class="modal-close" onclick="closeAuthModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <!-- Login Form -->
-                <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-                    <div class="form-group">
-                        <label for="loginEmail">Email Address</label>
-                        <input type="email" id="loginEmail" class="form-control" required placeholder="name@klef.edu">
-                    </div>
-                    <div class="form-group">
-                        <label for="loginPassword">Password</label>
-                        <input type="password" id="loginPassword" class="form-control" required placeholder="Enter your password">
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">Sign In</button>
-                    <div class="auth-switch">
-                        Don't have an account? <a href="#" onclick="showAuthModal('register')">Create an Account</a>
-                    </div>
-                </form>
-
-                <!-- Registration Form -->
-                <form id="registerForm" class="d-none" onsubmit="handleRegisterSubmit(event)">
-                    <div class="form-group">
-                        <label for="regName">Full Name</label>
-                        <input type="text" id="regName" class="form-control" required placeholder="e.g. Alice Smith">
-                    </div>
-                    <div class="form-group">
-                        <label for="regEmail">Email Address</label>
-                        <input type="email" id="regEmail" class="form-control" required placeholder="name@klef.edu">
-                    </div>
-                    <div class="form-group">
-                        <label for="regPassword">Password</label>
-                        <input type="password" id="regPassword" class="form-control" required placeholder="Choose a password (min 6 chars)">
-                    </div>
-                    <div class="form-group">
-                        <label for="regRole">Role</label>
-                        <select id="regRole" class="form-select" required>
-                            <option value="Student" selected>Student</option>
-                            <option value="Admin">Admin / Instructor</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">Create Account</button>
-                    <div class="auth-switch">
-                        Already have an account? <a href="#" onclick="showAuthModal('login')">Sign In</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- QUICK TEST LOGIN MODAL -->
-    <div id="quickTestModal" class="modal-backdrop d-none">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <h3>⚡ Quick Demo Sign In</h3>
-                <button class="modal-close" onclick="closeQuickTestModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p class="text-muted">Quickly fill credentials to test role-based microservice flows:</p>
-                <div class="quick-credentials-list">
-                    <div class="quick-cred-item" onclick="quickFillAndLogin('Admin')">
-                        <div class="cred-icon">👨‍🏫</div>
-                        <div class="cred-info">
-                            <strong>Admin / Instructor Demo</strong>
-                            <span>Create exams, question banks & view evaluations</span>
-                        </div>
-                        <button class="btn btn-outline btn-sm">Use Admin</button>
-                    </div>
-                    <div class="quick-cred-item" onclick="quickFillAndLogin('Student')">
-                        <div class="cred-icon">🎓</div>
-                        <div class="cred-info">
-                            <strong>Student Alice Demo</strong>
-                            <span>Browse exams, answer MCQs & get instant auto-grade</span>
-                        </div>
-                        <button class="btn btn-outline btn-sm">Use Student</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- AI AUTO-GENERATE EXAM MODAL -->
-    <div id="aiExamModal" class="modal-backdrop d-none">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-header">
-                <h3>✨ AI Auto-Generate Exam (Google Gemini)</h3>
-                <button class="modal-close" onclick="closeAiExamModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <form id="aiExamForm" onsubmit="handleAiGenerateExamSubmit(event)">
-                    <div class="form-group">
-                        <label for="aiTopic">Exam Topic / Subject Matter</label>
-                        <input type="text" id="aiTopic" class="form-control" required placeholder="e.g. Distributed Microservices & Spring Cloud Gateway">
-                        <small class="text-muted">Gemini will auto-generate questions, 4 options (A-D), and correct answer keys.</small>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="aiNumQuestions">Number of Questions (1 - 50)</label>
-                            <input type="number" id="aiNumQuestions" class="form-control" value="5" min="1" max="50" required>
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="aiDifficulty">Difficulty Level</label>
-                            <select id="aiDifficulty" class="form-select" required>
-                                <option value="Easy">Easy (Fundamentals & Definitions)</option>
-                                <option value="Medium" selected>Medium (Application & Problem Solving)</option>
-                                <option value="Hard">Hard (Deep Architecture & Edge Cases)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="aiDuration">Duration (Minutes)</label>
-                            <input type="number" id="aiDuration" class="form-control" value="30" min="5" required>
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="aiTotalMarks">Total Marks</label>
-                            <input type="number" id="aiTotalMarks" class="form-control" value="50" min="1" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="aiApiKey">Gemini API Key (Optional Override)</label>
-                        <input type="password" id="aiApiKey" class="form-control" placeholder="Leave blank to use pre-configured system key">
-                        <small class="text-muted">Pre-configured key is active. Enter custom key only if desired.</small>
-                    </div>
-                    <div id="aiLoadingIndicator" class="text-center py-3 d-none">
-                        <div class="spinner"></div>
-                        <p class="text-primary mt-2"><strong>🤖 Generating Exam with Gemini AI...</strong> Creating questions and publishing to ExamService...</p>
-                    </div>
-                    <button type="submit" id="aiSubmitBtn" class="btn btn-warning btn-block btn-lg">✨ Generate & Publish Exam</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- CREATE EXAM MODAL -->
+    <!-- CREATE EXAM -->
     <div id="createExamModal" class="modal-backdrop d-none">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <h3>Create New Examination</h3>
-                <button class="modal-close" onclick="closeCreateExamModal()">&times;</button>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="createExamTitle">
+            <div class="dialog-head">
+                <h2 id="createExamTitle">New exam</h2>
+                <button class="icon-btn" onclick="closeCreateExamModal()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
             </div>
-            <div class="modal-body">
-                <form id="createExamForm" onsubmit="handleCreateExamSubmit(event)">
-                    <div class="form-group">
-                        <label for="examTitle">Exam Title</label>
-                        <input type="text" id="examTitle" class="form-control" required placeholder="e.g. Cloud & SOA Architecture">
-                    </div>
-                    <div class="form-group">
-                        <label for="examDescription">Description</label>
-                        <textarea id="examDescription" class="form-control" rows="3" required placeholder="Exam topics and scope"></textarea>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="examDuration">Duration (Minutes)</label>
-                            <input type="number" id="examDuration" class="form-control" value="60" min="5" required>
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="examTotalMarks">Total Marks</label>
-                            <input type="number" id="examTotalMarks" class="form-control" value="100" min="1" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="examStatus">Status</label>
-                        <select id="examStatus" class="form-select" required>
-                            <option value="ACTIVE" selected>ACTIVE (Available immediately)</option>
-                            <option value="SCHEDULED">SCHEDULED</option>
-                            <option value="DRAFT">DRAFT</option>
+            <form id="createExamForm" onsubmit="handleCreateExamSubmit(event)">
+                <div class="field"><label for="examTitle">Title</label><input type="text" id="examTitle" class="input" required placeholder="Cloud & SOA Architecture"></div>
+                <div class="field"><label for="examDescription">Description</label><textarea id="examDescription" class="input" rows="3" required placeholder="Topics covered"></textarea></div>
+                <div class="row2">
+                    <div class="field"><label for="examDuration">Duration (minutes)</label><input type="number" id="examDuration" class="input" value="60" min="5" required></div>
+                    <div class="field"><label for="examTotalMarks">Total marks</label><input type="number" id="examTotalMarks" class="input" value="100" min="1" required></div>
+                </div>
+                <div class="field"><label for="examStatus">Status</label>
+                    <select id="examStatus" class="input select" required>
+                        <option value="ACTIVE" selected>Active: students can take it now</option>
+                        <option value="SCHEDULED">Scheduled</option>
+                        <option value="DRAFT">Draft</option>
+                    </select>
+                </div>
+                <div class="dialog-foot"><button type="button" class="btn btn-ghost" onclick="closeCreateExamModal()">Cancel</button><button type="submit" class="btn btn-primary">Create exam</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD INSTRUCTOR -->
+    <div id="instructorModal" class="modal-backdrop d-none">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="instructorTitle">
+            <div class="dialog-head">
+                <h2 id="instructorTitle">Add an instructor</h2>
+                <button class="icon-btn" onclick="closeInstructorModal()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+            </div>
+            <form id="instructorForm" onsubmit="handleCreateInstructorSubmit(event)">
+                <div class="field"><label for="insName">Full name</label><input type="text" id="insName" class="input" required autocomplete="off"></div>
+                <div class="field"><label for="insEmail">Email</label><input type="email" id="insEmail" class="input" required autocomplete="off"></div>
+                <div class="field"><label for="insPassword">Temporary password</label><input type="password" id="insPassword" class="input" required minlength="6" autocomplete="new-password"><span class="hint">At least 6 characters. Share it with them privately.</span></div>
+                <p class="form-error d-none" id="instructorError" role="alert"></p>
+                <div class="dialog-foot"><button type="button" class="btn btn-ghost" onclick="closeInstructorModal()">Cancel</button><button type="submit" class="btn btn-primary">Create account</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI-GENERATED EXAM (AiService, Google Gemini) -->
+    <div id="aiExamModal" class="modal-backdrop d-none">
+        <div class="dialog dialog-lg" role="dialog" aria-modal="true" aria-labelledby="aiExamTitle">
+            <div class="dialog-head">
+                <h2 id="aiExamTitle">Generate an exam with AI</h2>
+                <button class="icon-btn" onclick="closeAiExamModal()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+            </div>
+            <form id="aiExamForm" onsubmit="handleAiGenerateExamSubmit(event)">
+                <p class="dialog-lede">Gemini writes the questions, four options each and the answer key, then publishes the exam.</p>
+                <div class="field"><label for="aiTopic">Topic</label><input type="text" id="aiTopic" class="input" required placeholder="Distributed microservices and Spring Cloud Gateway"></div>
+                <div class="row2">
+                    <div class="field"><label for="aiNumQuestions">Questions (1 to 50)</label><input type="number" id="aiNumQuestions" class="input" value="5" min="1" max="50" required></div>
+                    <div class="field"><label for="aiDifficulty">Difficulty</label>
+                        <select id="aiDifficulty" class="input select" required>
+                            <option value="Easy">Easy: fundamentals and definitions</option>
+                            <option value="Medium" selected>Medium: application and problem solving</option>
+                            <option value="Hard">Hard: architecture and edge cases</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-block btn-lg">Publish Exam</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- ADD QUESTION MODAL -->
-    <div id="addQuestionModal" class="modal-backdrop d-none">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-header">
-                <h3>Add Question to Exam</h3>
-                <button class="modal-close" onclick="closeAddQuestionModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <form id="addQuestionForm" onsubmit="handleAddQuestionSubmit(event)">
-                    <div class="form-group">
-                        <label for="qExamId">Exam Target</label>
-                        <select id="qExamId" class="form-select" required></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="qText">Question Text</label>
-                        <textarea id="qText" class="form-control" rows="2" required placeholder="Enter the question problem statement"></textarea>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="qOptA">Option A</label>
-                            <input type="text" id="qOptA" class="form-control" required placeholder="Option A text">
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="qOptB">Option B</label>
-                            <input type="text" id="qOptB" class="form-control" required placeholder="Option B text">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="qOptC">Option C</label>
-                            <input type="text" id="qOptC" class="form-control" required placeholder="Option C text">
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="qOptD">Option D</label>
-                            <input type="text" id="qOptD" class="form-control" required placeholder="Option D text">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="qCorrect">Correct Option (Answer Key)</label>
-                            <select id="qCorrect" class="form-select" required>
-                                <option value="A">A</option>
-                                <option value="B">B</option>
-                                <option value="C">C</option>
-                                <option value="D">D</option>
-                            </select>
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="qMarks">Marks Weightage</label>
-                            <input type="number" id="qMarks" class="form-control" value="20" min="1" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block btn-lg">Save Question</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- RESULT / SCORE CARD MODAL -->
-    <div id="scoreCardModal" class="modal-backdrop d-none">
-        <div class="modal-dialog modal-md">
-            <div class="modal-header">
-                <h3>🎉 Examination Evaluation Result</h3>
-                <button class="modal-close" onclick="closeScoreCardModal()">&times;</button>
-            </div>
-            <div class="modal-body text-center">
-                <div class="score-badge-circle" id="scorePercentageBadge">85%</div>
-                <h2 class="score-title" id="scoreTotalText">Score: 85.0 / 100.0</h2>
-                <p class="score-remarks" id="scoreRemarksText">Auto-graded: 4/5 correct. Score: 85.0/100.0 (85.0%)</p>
-
-                <div class="score-details-box">
-                    <div class="score-detail-row">
-                        <span>Submission ID:</span>
-                        <strong id="scoreSubId">-</strong>
-                    </div>
-                    <div class="score-detail-row">
-                        <span>Student ID:</span>
-                        <strong id="scoreStudentId">-</strong>
-                    </div>
-                    <div class="score-detail-row">
-                        <span>Exam ID:</span>
-                        <strong id="scoreExamId">-</strong>
-                    </div>
-                    <div class="score-detail-row">
-                        <span>Grading Method:</span>
-                        <span class="badge badge-success">Automated OpenFeign Engine</span>
-                    </div>
+                    <div class="field"><label for="aiDuration">Duration (minutes)</label><input type="number" id="aiDuration" class="input" value="30" min="5" required></div>
+                    <div class="field"><label for="aiTotalMarks">Total marks</label><input type="number" id="aiTotalMarks" class="input" value="50" min="1" required></div>
                 </div>
+                <p id="aiLoadingIndicator" class="loading d-none" role="status"><span class="spinner" aria-hidden="true"></span>Generating questions and publishing the exam. This can take up to a minute.</p>
+                <div class="dialog-foot"><button type="button" class="btn btn-ghost" onclick="closeAiExamModal()">Cancel</button><button type="submit" id="aiSubmitBtn" class="btn btn-primary">Generate and publish</button></div>
+            </form>
+        </div>
+    </div>
 
-                <button class="btn btn-primary btn-block btn-lg mt-4" onclick="closeScoreCardModal()">Close & View Portal</button>
+    <!-- ADD QUESTION -->
+    <div id="addQuestionModal" class="modal-backdrop d-none">
+        <div class="dialog dialog-lg" role="dialog" aria-modal="true" aria-labelledby="addQuestionTitle">
+            <div class="dialog-head">
+                <h2 id="addQuestionTitle">Add question</h2>
+                <button class="icon-btn" onclick="closeAddQuestionModal()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
             </div>
+            <form id="addQuestionForm" onsubmit="handleAddQuestionSubmit(event)">
+                <div class="field"><label for="qExamId">Exam</label><select id="qExamId" class="input select" required></select></div>
+                <div class="field"><label for="qText">Question</label><textarea id="qText" class="input" rows="2" required></textarea></div>
+                <div class="row2">
+                    <div class="field"><label for="qOptA">Option A</label><input type="text" id="qOptA" class="input" required></div>
+                    <div class="field"><label for="qOptB">Option B</label><input type="text" id="qOptB" class="input" required></div>
+                    <div class="field"><label for="qOptC">Option C</label><input type="text" id="qOptC" class="input" required></div>
+                    <div class="field"><label for="qOptD">Option D</label><input type="text" id="qOptD" class="input" required></div>
+                </div>
+                <div class="row2">
+                    <div class="field"><label for="qCorrect">Correct option</label>
+                        <select id="qCorrect" class="input select" required><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+                    </div>
+                    <div class="field"><label for="qMarks">Marks</label><input type="number" id="qMarks" class="input" value="20" min="1" required></div>
+                </div>
+                <div class="dialog-foot"><button type="button" class="btn btn-ghost" onclick="closeAddQuestionModal()">Cancel</button><button type="submit" class="btn btn-primary">Save question</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="scoreCardModal" class="modal-backdrop d-none">
+        <div class="dialog dialog-result" role="dialog" aria-modal="true" aria-labelledby="scoreTotalText">
+            <div class="dialog-head">
+                <h2>Your result</h2>
+                <button class="icon-btn" onclick="closeScoreCardModal()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="result">
+                <div class="result-score">
+                    <span class="result-pct" id="scorePercentageBadge">0%</span>
+                    <span class="result-total" id="scoreTotalText">0 / 0</span>
+                </div>
+                <p class="result-remarks" id="scoreRemarksText"></p>
+                <figure class="result-plot graph"><svg id="resultSvg" role="img" aria-label="This result plotted after your earlier scores"></svg></figure>
+                <dl class="result-meta">
+                    <div><dt>Submission</dt><dd id="scoreSubId">-</dd></div>
+                    <div><dt>Exam</dt><dd id="scoreExamId">-</dd></div>
+                    <div><dt>Student</dt><dd id="scoreStudentId">-</dd></div>
+                    <div><dt>Graded by</dt><dd>Evaluation Service, against the answer key</dd></div>
+                </dl>
+            </div>
+            <div class="dialog-foot"><button class="btn btn-primary" onclick="closeScoreCardModal()">Back to my exams</button></div>
         </div>
     </div>
 
