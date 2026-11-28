@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -57,6 +58,7 @@ public class ExamController
     // EXAM OPERATIONS
     // =========================
 
+    @PreAuthorize("hasRole('Admin')")
     @PostMapping("/add")
     public ResponseEntity<ExamResponse> saveExam(
             @Valid @RequestBody ExamRequest request)
@@ -67,6 +69,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/displayall")
     public ResponseEntity<List<ExamResponse>> getAllExams()
     {
@@ -77,6 +80,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/display/{examId}")
     public ResponseEntity<ExamResponse> getExamById(
             @PathVariable Long examId)
@@ -86,6 +90,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasRole('Admin')")
     @PutMapping("/update/{examId}")
     public ResponseEntity<ExamResponse> updateExam(
             @PathVariable Long examId,
@@ -96,6 +101,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasRole('Admin')")
     @DeleteMapping("/delete/{examId}")
     public ResponseEntity<String> deleteExam(
             @PathVariable Long examId)
@@ -107,6 +113,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasRole('Admin')")
     @PutMapping("/schedule/{examId}")
     public ResponseEntity<ExamResponse> scheduleExam(
             @PathVariable Long examId,
@@ -121,6 +128,7 @@ public class ExamController
     // QUESTION OPERATIONS
     // =========================
 
+    @PreAuthorize("hasRole('Admin')")
     @PostMapping("/{examId}/questions/add")
     public ResponseEntity<QuestionResponse> saveQuestion(
             @PathVariable Long examId,
@@ -132,6 +140,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasRole('Admin')")
     @GetMapping("/{examId}/questions")
     public ResponseEntity<List<QuestionResponse>> getQuestionsByExamId(
             @PathVariable Long examId)
@@ -141,6 +150,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasRole('Admin')")
     @GetMapping("/questions/{questionId}")
     public ResponseEntity<QuestionResponse> getQuestionById(
             @PathVariable Long questionId)
@@ -150,6 +160,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasRole('Admin')")
     @PutMapping("/questions/update/{questionId}")
     public ResponseEntity<QuestionResponse> updateQuestion(
             @PathVariable Long questionId,
@@ -160,6 +171,7 @@ public class ExamController
     }
 
 
+    @PreAuthorize("hasRole('Admin')")
     @DeleteMapping("/questions/delete/{questionId}")
     public ResponseEntity<String> deleteQuestion(
             @PathVariable Long questionId)
@@ -175,6 +187,7 @@ public class ExamController
     // STUDENT EXAM PAPER
     // =========================
 
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/{examId}/paper")
     public ResponseEntity<List<QuestionResponse>> getExamPaper(
             @PathVariable Long examId)
@@ -188,6 +201,7 @@ public class ExamController
     // INTERNAL ANSWER KEY
     // =========================
 
+    @PreAuthorize("hasRole('Admin')")
     @GetMapping("/{examId}/answer-key")
     public ResponseEntity<List<AnswerKeyResponse>> getAnswerKey(
             @PathVariable Long examId,

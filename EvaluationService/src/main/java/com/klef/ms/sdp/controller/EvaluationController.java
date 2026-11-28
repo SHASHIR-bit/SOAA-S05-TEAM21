@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,6 +38,7 @@ public class EvaluationController {
         @ApiResponse(responseCode = "201", description = "Evaluation created or updated successfully"),
         @ApiResponse(responseCode = "400", description = "Invalid request body")
     })
+    @PreAuthorize("hasRole('Admin')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<EvaluationResponse> evaluateSubmission(@Valid @RequestBody EvaluateSubmissionRequest request) {
@@ -49,6 +51,7 @@ public class EvaluationController {
         @ApiResponse(responseCode = "200", description = "Evaluation retrieved successfully"),
         @ApiResponse(responseCode = "404", description = "Evaluation not found")
     })
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/{id}")
     public ResponseEntity<EvaluationResponse> getEvaluationById(@PathVariable("id") Long id) {
         Evaluation evaluation = evaluationService.getEvaluationById(id);
@@ -60,6 +63,7 @@ public class EvaluationController {
         @ApiResponse(responseCode = "200", description = "Evaluation retrieved successfully"),
         @ApiResponse(responseCode = "404", description = "Evaluation not found for this submission")
     })
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/submission/{submissionId}")
     public ResponseEntity<EvaluationResponse> getEvaluationBySubmissionId(@PathVariable("submissionId") Long submissionId) {
         Evaluation evaluation = evaluationService.getEvaluationBySubmissionId(submissionId);
@@ -67,6 +71,7 @@ public class EvaluationController {
     }
 
     @Operation(summary = "Get evaluations by Student ID", description = "Retrieves all evaluation records belonging to a student.")
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<EvaluationResponse>> getEvaluationsByStudentId(@PathVariable("studentId") Long studentId) {
         List<Evaluation> evaluations = evaluationService.getEvaluationsByStudentId(studentId);
@@ -77,6 +82,7 @@ public class EvaluationController {
     }
 
     @Operation(summary = "Get evaluations by Exam ID", description = "Retrieves all evaluation records for a specific exam.")
+    @PreAuthorize("hasRole('Admin')")
     @GetMapping("/exam/{examId}")
     public ResponseEntity<List<EvaluationResponse>> getEvaluationsByExamId(@PathVariable("examId") Long examId) {
         List<Evaluation> evaluations = evaluationService.getEvaluationsByExamId(examId);
