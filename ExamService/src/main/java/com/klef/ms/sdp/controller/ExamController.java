@@ -201,7 +201,7 @@ public class ExamController
     // INTERNAL ANSWER KEY
     // =========================
 
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin', 'Student')")
     @GetMapping("/{examId}/answer-key")
     public ResponseEntity<List<AnswerKeyResponse>> getAnswerKey(
             @PathVariable Long examId,

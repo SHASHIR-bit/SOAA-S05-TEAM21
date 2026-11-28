@@ -1,6 +1,7 @@
 package com.klef.ms.sdp.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
@@ -23,6 +24,7 @@ public class QuestionRequest
     private String optionD;
 
     @NotBlank(message = "Correct option is required")
+    @Pattern(regexp = "^[A-Da-d]$", message = "Correct option must be A, B, C, or D")
     private String correctOption;
 
     @Positive(message = "Marks must be positive")

@@ -2,6 +2,7 @@ package com.klef.ms.sdp.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,12 @@ public class SubmissionServiceImpl implements SubmissionService {
 
     @Override
     public Submission startSubmission(Submission submission) {
+        Optional<Submission> existing = submissionRepository.findTopByStudentIdAndExamIdOrderByIdDesc(
+                submission.getStudentId(), submission.getExamId());
+        if (existing.isPresent() && existing.get().getStatus() == SubmissionStatus.IN_PROGRESS) {
+            return existing.get();
+        }
+
         submission.setStartedAt(LocalDateTime.now());
         submission.setStatus(SubmissionStatus.IN_PROGRESS);
         return submissionRepository.save(submission);

@@ -17,4 +17,6 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long>{
     List<Submission> findByExamId(Long examId);
 
     Optional<Submission> findByStudentIdAndExamId(Long studentId, Long examId);
+
+    Optional<Submission> findTopByStudentIdAndExamIdOrderByIdDesc(Long studentId, Long examId);
 }

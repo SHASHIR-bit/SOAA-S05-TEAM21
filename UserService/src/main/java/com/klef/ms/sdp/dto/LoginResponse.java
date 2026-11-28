@@ -16,6 +16,7 @@ public class LoginResponse {
     private String email;
     private String name;
     private Roles role;
+    private Long id;
 
     public LoginResponse(String token, String email, Roles role) {
         this.token = token;

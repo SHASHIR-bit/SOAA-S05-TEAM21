@@ -206,6 +206,13 @@ class SubmissionServiceTest {
                     .findFirst();
         }
 
+        @Override
+        public Optional<Submission> findTopByStudentIdAndExamIdOrderByIdDesc(Long studentId, Long examId) {
+            return store.stream()
+                    .filter(s -> s.getStudentId().equals(studentId) && s.getExamId().equals(examId))
+                    .reduce((first, second) -> second);
+        }
+
         @Override public List<Submission> findAll() { return new ArrayList<>(store); }
         @Override public List<Submission> findAllById(Iterable<Long> ids) { return List.of(); }
         @Override public long count() { return store.size(); }

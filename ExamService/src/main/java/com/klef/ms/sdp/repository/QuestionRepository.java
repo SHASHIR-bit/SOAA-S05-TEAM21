@@ -11,4 +11,6 @@ import com.klef.ms.sdp.entity.Question;
 public interface QuestionRepository extends JpaRepository<Question, Long> 
 {
     List<Question> findByExamId(Long examId);
+
+    void deleteByExamId(Long examId);
 }

@@ -79,3 +79,4 @@ class UserServiceTest {
         assertEquals("Student", defaultRole);
     }
 }
+
